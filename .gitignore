@@ -1,0 +1,131 @@
+# Root ignores
+.DS_Store
+Thumbs.db
+*.log
+logs/
+*.tmp
+.cache/
+.temp/
+.tmp/
+!.vscode/settings.json
+.vscode/*.log
+.vscode/*.cache
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/.parcel-cache/
+frontend/dist/
+frontend/build/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp.*
+
+# Production builds
+build/
+dist/
+.coverage/
+
+# Env files
+.env
+.env.*
+frontend/.env
+backend/.env
+ml-service/.env
+**/.env.local
+**/.env.development.local
+**/.env.test.local
+**/.env.production.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.python-version
+.Python
+pip-wheel-metadata/
+*.manifest
+*.spec
+
+# Virtual environments
+venv/
+.envrc
+.venv/
+.env/
+
+# Jupyter / Notebook
+.ipynb_checkpoints/
+*.ipynb~
+
+# Packaging
+build/
+dist/
+wheelhouse/
+
+# Coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.pytest_cache/
+.mypy_cache/
+.pyre/
+
+# Docker
+**/Dockerfile.*.temp
+*.tar
+
+# IDE
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# OS / Misc
+*.orig
+*.rej
+
+# Generated ML artifacts
+**/models/
+**/checkpoints/
+**/artifacts/
+**/runs/
+
+# Data files
+*.sqlite3
+*.db
+*.mdb
+*.pkl
+*.h5
+*.joblib
+**/data/raw/
+**/data/tmp/
+**/data/cache/
+
+# Images / assets temp
+*.tgz
+*.tar.gz
+
+# Coverage / reports
+coverage/
+reports/
+
+# Local secrets
+secrets.*.json
+
+# Lock / state
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Allow specific lockfiles if desired (uncomment one)
+#!package-lock.json
+#!yarn.lock
+#!pnpm-lock.yaml
+

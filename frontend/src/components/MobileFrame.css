@@ -1,0 +1,302 @@
+/* Mobile Frame Styles */
+.mobile-frame-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.frame-toggle-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  padding: 10px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.frame-toggle-btn:hover {
+  background: white;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.full-screen-view {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+
+/* Phone Frame */
+.mobile-frame {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.mobile-frame.iphone .phone-frame {
+  width: 375px;
+  height: 812px;
+  background: #1c1c1e;
+  border-radius: 40px;
+  padding: 8px;
+  box-shadow: 
+    0 0 0 2px #333,
+    0 0 0 8px #1c1c1e,
+    0 20px 40px rgba(0, 0, 0, 0.3);
+  position: relative;
+}
+
+.mobile-frame.android .phone-frame {
+  width: 360px;
+  height: 800px;
+  background: #2d2d2d;
+  border-radius: 25px;
+  padding: 6px;
+  box-shadow: 
+    0 0 0 1px #444,
+    0 0 0 6px #2d2d2d,
+    0 15px 35px rgba(0, 0, 0, 0.25);
+}
+
+/* Screen Bezel */
+.screen-bezel {
+  width: 100%;
+  height: 100%;
+  background: #000;
+  border-radius: 32px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Status Bar */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 44px;
+  padding: 0 20px;
+  background: rgba(0, 0, 0, 0.1);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  position: relative;
+  z-index: 10;
+}
+
+.status-left .time {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.status-center .notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 30px;
+  background: #1c1c1e;
+  border-radius: 0 0 20px 20px;
+}
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.signal-bars {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+}
+
+.signal-bars .bar {
+  width: 3px;
+  background: white;
+  border-radius: 1px;
+}
+
+.signal-bars .bar:nth-child(1) { height: 4px; }
+.signal-bars .bar:nth-child(2) { height: 6px; }
+.signal-bars .bar:nth-child(3) { height: 8px; }
+.signal-bars .bar:nth-child(4) { height: 10px; }
+
+/* App Content Area */
+.app-content {
+  flex: 1;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.app-viewport {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: white;
+  /* Force mobile viewport behavior */
+  transform: scale(1);
+  transform-origin: top left;
+}
+
+/* Mobile-specific optimizations for content */
+.app-viewport * {
+  box-sizing: border-box;
+}
+
+/* Override any fixed widths that might cause issues */
+.app-viewport .MuiContainer-root {
+  max-width: 100% !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+
+.app-viewport .MuiCard-root {
+  margin: 4px !important;
+  border-radius: 8px !important;
+}
+
+.app-viewport .MuiTypography-h4 {
+  font-size: 1.5rem !important;
+}
+
+.app-viewport .MuiTypography-h5 {
+  font-size: 1.25rem !important;
+}
+
+.app-viewport .MuiButton-root {
+  min-width: auto !important;
+  padding: 6px 12px !important;
+  font-size: 0.875rem !important;
+}
+
+/* Grid adjustments for mobile */
+.app-viewport .MuiGrid-container {
+  margin: 0 !important;
+  width: 100% !important;
+}
+
+.app-viewport .MuiGrid-item {
+  padding: 4px !important;
+}
+
+/* Home Indicator */
+.home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 134px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+}
+
+/* Phone Buttons */
+.phone-buttons {
+  position: absolute;
+}
+
+.volume-buttons {
+  position: absolute;
+  left: -4px;
+  top: 120px;
+}
+
+.volume-up, .volume-down {
+  width: 4px;
+  height: 30px;
+  background: #333;
+  border-radius: 2px;
+  margin-bottom: 10px;
+}
+
+.power-button {
+  position: absolute;
+  right: -4px;
+  top: 150px;
+  width: 4px;
+  height: 50px;
+  background: #333;
+  border-radius: 2px;
+}
+
+/* Device Selector */
+.device-selector {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+.device-selector button {
+  padding: 8px 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.device-selector button:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.device-selector button.active {
+  background: rgba(255, 255, 255, 0.9);
+  color: #333;
+  border-color: white;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .mobile-frame-container {
+    padding: 10px;
+  }
+  
+  .mobile-frame.iphone .phone-frame {
+    width: 300px;
+    height: 650px;
+    border-radius: 30px;
+  }
+  
+  .screen-bezel {
+    border-radius: 24px;
+  }
+  
+  .status-bar {
+    height: 36px;
+    padding: 0 15px;
+    font-size: 14px;
+  }
+  
+  .status-center .notch {
+    width: 100px;
+    height: 25px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobile-frame.iphone .phone-frame {
+    width: 280px;
+    height: 580px;
+  }
+}
