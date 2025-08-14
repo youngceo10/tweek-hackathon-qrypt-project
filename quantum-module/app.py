@@ -8,8 +8,22 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import numpy as np
 from qiskit import QuantumCircuit, transpile
-from qiskit.providers.aer import AerSimulator
-from qiskit.quantum_info import random_statevector
+try:
+    from qiskit import Aer
+except ImportError:
+    Aer = None
+try:
+    from qiskit_aer import AerSimulator
+except ImportError:
+    try:
+        from qiskit.providers.aer import AerSimulator
+    except ImportError:
+        # Fallback for older Qiskit versions
+        AerSimulator = None
+try:
+    from qiskit.quantum_info import random_statevector
+except ImportError:
+    random_statevector = None
 import os
 from datetime import datetime
 import hashlib
@@ -19,7 +33,18 @@ app = Flask(__name__)
 CORS(app)
 
 # Initialize quantum simulator
-simulator = AerSimulator()
+try:
+    if AerSimulator:
+        simulator = AerSimulator()
+    elif Aer:
+        simulator = Aer.get_backend('aer_simulator')
+    else:
+        # Use a simple fallback simulator
+        simulator = None
+        print("Warning: No quantum simulator available, using fallback")
+except Exception as e:
+    simulator = None
+    print(f"Warning: Quantum simulator initialization failed: {e}")
 
 @app.route('/health', methods=['GET'])
 def health_check():
@@ -36,6 +61,16 @@ def generate_quantum_key():
     try:
         data = request.get_json()
         key_length = data.get('length', 256)  # Default 256-bit key
+        
+        if simulator is None:
+            # Fallback to classical secure random generation
+            quantum_key = secrets.token_hex(key_length // 8)
+            return jsonify({
+                'quantum_key': quantum_key,
+                'length': len(quantum_key) * 4,  # bits
+                'method': 'classical_fallback',
+                'timestamp': datetime.utcnow().isoformat()
+            })
         
         # Create quantum circuit for random number generation
         qc = QuantumCircuit(8, 8)  # 8 qubits, 8 classical bits

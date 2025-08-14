@@ -56,7 +56,7 @@ const AuthModal = () => {
 
     try {
       const endpoint = tabValue === 0 ? '/api/auth/login' : '/api/auth/register';
-      const response = await axios.post(`http://localhost:3001${endpoint}`, data);
+      const response = await axios.post(`${process.env.REACT_APP_API_URL}${endpoint}`, data);
       
       if (response.data.token) {
         localStorage.setItem('token', response.data.token);

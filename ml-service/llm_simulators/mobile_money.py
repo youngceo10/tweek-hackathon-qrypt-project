@@ -1,7 +1,18 @@
 # Mobile Money Simulator
 """
 Simulates various mobile money platforms (M-Pesa, Orange Money, etc.)
+Real-time transaction processing with ML-powered fraud detection
 """
+
+import time
+import random
+import json
+import uuid
+from datetime import datetime, timedelta
+import numpy as np
+import threading
+import asyncio
+import websockets
 
 class MobileMoneySimulator:
     def __init__(self, platform="M-Pesa"):

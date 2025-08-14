@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   Container,
   Typography,
@@ -49,14 +49,16 @@ import {
   Search,
   FilterList,
   GetApp,
-  MoreVert,
   Refresh,
   NotificationsActive
 } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import QLoader from './QLoader';
+import { useUserContext } from '../App';
 
 const Dashboard = () => {
+  const { user, updateBalance } = useUserContext();
+  
   const [showBalance, setShowBalance] = useState(true);
   const [liveMode, setLiveMode] = useState(false);
   const [lastAction, setLastAction] = useState('');
@@ -65,7 +67,6 @@ const Dashboard = () => {
   const [filterAnchorEl, setFilterAnchorEl] = useState(null);
   const [transactionFilter, setTransactionFilter] = useState('all');
   const [sortOrder, setSortOrder] = useState('newest');
-  const [balance, setBalance] = useState(5420.75);
   const [balanceDelta, setBalanceDelta] = useState(0);
   const [showBalanceDelta, setShowBalanceDelta] = useState(false);
   const [fraudAlerts, setFraudAlerts] = useState([
@@ -116,16 +117,17 @@ const Dashboard = () => {
   
   const [showFraudDialog, setShowFraudDialog] = useState(false);
 
-  const applyTransactionToBalance = (tx) => {
+  const applyTransactionToBalance = useCallback((tx) => {
     if (tx.status === 'Completed') {
       const delta = tx.amount;
-      setBalance((prev) => parseFloat((prev + delta).toFixed(2)));
+      const newBalance = parseFloat((user.balance + delta).toFixed(2));
+      updateBalance(newBalance);
       setBalanceDelta(delta);
       setShowBalanceDelta(true);
       // Hide the delta after a short time
       setTimeout(() => setShowBalanceDelta(false), 2000);
     }
-  };
+  }, [user.balance, updateBalance]);
 
   // Real-time simulation functions
   const generateRandomTransaction = () => {
@@ -247,13 +249,7 @@ const Dashboard = () => {
       }, 3000);
     }
     return () => clearInterval(interval);
-  }, [liveMode]);
-
-  const user = {
-    name: 'Kwame Asante',
-    accountNumber: '****7891',
-    balance: 5420.75
-  };
+  }, [liveMode, applyTransactionToBalance]);
 
   const linkedCards = [
     {
@@ -299,7 +295,7 @@ const Dashboard = () => {
       style: 'currency',
       currency: 'GHS',
       minimumFractionDigits: 2
-    }).format(amount);
+    }).format(amount).replace('GH₵', '₵'); // Remove the "GH" prefix, keep only ₵
   };
 
   const formatTime = (date) => {
@@ -371,7 +367,13 @@ const Dashboard = () => {
   // open fraud dialog from banner
 
   return (
-    <Container maxWidth="xl" sx={{ py: 3 }}>
+    <Container 
+      maxWidth="xl" 
+      sx={{ 
+        py: { xs: 2, sm: 3, md: 4, lg: 5 },
+        px: { xs: 2, sm: 3, md: 4, lg: 6, xl: 8 }
+      }}
+    >
       {/* Add CSS for pulse animation */}
       <style>
         {`
@@ -388,21 +390,69 @@ const Dashboard = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        {/* Header */}
-        <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
+        {/* Box 0: Header Container */}
+        <Box sx={{
+          mb: { xs: 3, sm: 4 },
+          p: { xs: 2, sm: 3 },
+          borderRadius: 3,
+          background: (theme) => theme.palette.mode === 'dark'
+            ? 'rgba(255,255,255,0.02)'
+            : 'rgba(127,83,255,0.02)',
+          border: (theme) => theme.palette.mode === 'dark'
+            ? '1px solid rgba(255,255,255,0.05)'
+            : '1px solid rgba(127,83,255,0.08)',
+          backdropFilter: 'blur(10px)'
+        }}>
+          {/* Header - Modern Fintech Design */}
+          <Box display="flex" justifyContent="space-between" alignItems="center" sx={{
+            px: { xs: 1, sm: 0 }
+          }}>
           <Box>
-            <Typography variant="h4" fontWeight="bold" color="#006B3F">
-              Welcome back, {user.name}! 🇬🇭
+            <Typography 
+              variant="h4" 
+              sx={{ 
+                fontWeight: 700, 
+                color: (theme) => theme.palette.mode === 'dark' 
+                  ? '#ffffff' 
+                  : theme.palette.primary.main,
+                letterSpacing: '-0.02em',
+                mb: 1,
+                fontSize: { xs: '1.75rem', sm: '2.125rem' },
+                textShadow: (theme) => theme.palette.mode === 'dark' 
+                  ? '0 0 20px rgba(127,83,255,0.5)' 
+                  : '0 2px 4px rgba(127,83,255,0.2)'
+              }}
+            >
+              Welcome {user.name}
             </Typography>
-            <Typography variant="subtitle1" color="text.secondary">
+            <Typography 
+              variant="subtitle1" 
+              sx={{ 
+                color: 'text.secondary',
+                fontWeight: 500,
+                fontSize: { xs: '0.9rem', sm: '1rem' }
+              }}
+            >
               Account: {user.accountNumber} | Secured by Quantum Encryption
             </Typography>
           </Box>
-          <Box display="flex" alignItems="center" gap={2}>
+          <Box display="flex" alignItems="center" gap={2} sx={{
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: { xs: 'flex-end', sm: 'center' }
+          }}>
             <Tooltip title={`${fraudAlerts.length} notifications`}>
               <IconButton 
                 onClick={() => setShowFraudDialog(true)}
-                sx={{ position: 'relative' }}
+                sx={{ 
+                  position: 'relative',
+                  background: 'linear-gradient(135deg, rgba(127,83,255,0.1), rgba(95,214,190,0.1))',
+                  border: '1px solid rgba(127,83,255,0.2)',
+                  borderRadius: '12px',
+                  '&:hover': {
+                    background: 'linear-gradient(135deg, rgba(127,83,255,0.2), rgba(95,214,190,0.2))',
+                    transform: 'scale(1.05)'
+                  }
+                }}
               >
                 <NotificationsActive />
                 {fraudAlerts.length > 0 && (
@@ -419,7 +469,8 @@ const Dashboard = () => {
                       fontSize: '0.75rem',
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'center'
+                      justifyContent: 'center',
+                      boxShadow: '0 2px 8px rgba(244,67,54,0.3)'
                     }}
                   >
                     {fraudAlerts.length}
@@ -431,43 +482,37 @@ const Dashboard = () => {
               <Chip 
                 icon={<Speed />} 
                 label="🔴 Live Mode Active" 
-                color="success" 
-                sx={{ animation: 'pulse 2s infinite' }}
+                sx={{ 
+                  background: 'linear-gradient(135deg, #4caf50, #66bb6a)',
+                  color: 'white',
+                  fontWeight: 600,
+                  boxShadow: '0 4px 12px rgba(76,175,80,0.3)',
+                  animation: 'pulse 2s infinite',
+                  fontSize: { xs: '0.7rem', sm: '0.8rem' }
+                }}
               />
             )}
             <Chip 
               icon={<Shield />} 
               label="99.94% Fraud Protection Active" 
-              color="success" 
+              sx={{
+                background: 'linear-gradient(135deg, rgba(127,83,255,0.1), rgba(95,214,190,0.1))',
+                border: '1px solid rgba(127,83,255,0.3)',
+                color: 'primary.main',
+                fontWeight: 600,
+                fontSize: { xs: '0.7rem', sm: '0.8rem' }
+              }}
               variant="outlined" 
             />
           </Box>
         </Box>
-
-        {/* Real-time Status */}
-        {liveMode && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            style={{ marginBottom: 16 }}
-          >
-            <Alert 
-              severity="info" 
-              sx={{ bgcolor: 'rgba(76, 175, 80, 0.1)', borderColor: 'success.main' }}
-            >
-              <AlertTitle>🔴 Live Transaction Monitoring</AlertTitle>
-              Real-time fraud detection and transaction processing is active. 
-              New transactions will appear automatically.
-            </Alert>
-          </motion.div>
-        )}
 
         {/* Last Action Alert */}
         {lastAction && (
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            style={{ marginBottom: 16 }}
+            style={{ marginBottom: 32 }}
           >
             <Alert 
               severity="success"
@@ -480,65 +525,72 @@ const Dashboard = () => {
                   Clear
                 </Button>
               }
+              sx={{ borderRadius: 3 }}
             >
               <AlertTitle>Latest Action</AlertTitle>
               {lastAction}
             </Alert>
           </motion.div>
         )}
+        </Box>
 
-        {/* Fraud Alerts */}
-        {fraudAlerts.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            style={{ marginBottom: 24 }}
-          >
-            <Alert 
-              severity="warning" 
-              sx={{ mb: 2 }}
-              action={
-                <Box display="flex" alignItems="center" gap={1}>
-                  {liveMode && (
-                    <Chip 
-                      label={`${fraudAlerts.length} Active`} 
-                      size="small" 
-                      color="warning"
-                      sx={{ mr: 1 }}
-                    />
-                  )}
-                  <Button color="inherit" size="small" onClick={() => setShowFraudDialog(true)}>
-                    View All
-                  </Button>
-                </Box>
-              }
-            >
-              <AlertTitle>🚨 Fraud Protection Active</AlertTitle>
-              {fraudAlerts.length} security alert(s) detected. Your account is protected.
-              {liveMode && fraudAlerts.length > 0 && (
-                <Typography variant="caption" display="block" sx={{ mt: 0.5 }}>
-                  Latest: {fraudAlerts[0].timestamp.toLocaleTimeString()}
-                </Typography>
-              )}
-            </Alert>
-          </motion.div>
-        )}
-
-        <Grid container spacing={{ xs: 2, sm: 3 }}>
+        {/* Box 1: Balance & Quick Actions Container */}
+        <Box sx={{
+          mb: { xs: 3, sm: 4 },
+          p: { xs: 2, sm: 3 },
+          borderRadius: 3,
+          background: (theme) => theme.palette.mode === 'dark'
+            ? 'rgba(255,255,255,0.02)'
+            : 'rgba(127,83,255,0.02)',
+          border: (theme) => theme.palette.mode === 'dark'
+            ? '1px solid rgba(255,255,255,0.05)'
+            : '1px solid rgba(127,83,255,0.08)',
+          backdropFilter: 'blur(10px)'
+        }}>
+          <Grid container spacing={{ xs: 2, sm: 3, md: 3 }}>
           {/* Balance Card */}
-          <Grid item xs={12} sm={12} md={4}>
+          <Grid item xs={12} sm={12} md={5} lg={4} xl={4}>
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.1 }}
             >
               <Card sx={{ 
-                background: 'linear-gradient(135deg, #006B3F 0%, #FCD116 100%)',
-                color: 'white',
+                background: (theme) => theme.palette.mode === 'dark'
+                  ? 'linear-gradient(135deg, rgba(127,83,255,0.15) 0%, rgba(95,214,190,0.15) 100%)'
+                  : 'linear-gradient(135deg, rgba(127,83,255,0.1) 0%, rgba(95,214,190,0.1) 100%)',
+                backdropFilter: 'blur(20px)',
+                border: (theme) => theme.palette.mode === 'dark'
+                  ? '1px solid rgba(255,255,255,0.1)'
+                  : '1px solid rgba(127,83,255,0.2)',
+                borderRadius: 4,
+                boxShadow: (theme) => theme.palette.mode === 'dark'
+                  ? '0 20px 40px rgba(127,83,255,0.15), 0 8px 32px rgba(0,0,0,0.1)'
+                  : '0 20px 40px rgba(127,83,255,0.1), 0 8px 32px rgba(0,0,0,0.06)',
                 position: 'relative',
-                overflow: 'hidden'
+                overflow: 'hidden',
+                height: { xs: 'auto', md: '240px' },
+                display: 'flex',
+                flexDirection: 'column',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: '4px',
+                  background: 'linear-gradient(90deg, #7f53ff 0%, #5fd6be 100%)'
+                }
               }}>
-                <CardContent sx={{ pb: { xs: 2, sm: 3 } }}>
+                <CardContent sx={{ 
+                  pb: { xs: 3, sm: 4 }, 
+                  pt: { xs: 3, sm: 4 },
+                  px: { xs: 3, sm: 4 },
+                  flex: 1,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between'
+                }}>
                   <Box 
                     display="flex" 
                     justifyContent="space-between" 
@@ -546,18 +598,33 @@ const Dashboard = () => {
                     flexDirection={{ xs: 'row', sm: 'row' }}
                   >
                     <Box flex={1}>
-                      <Typography variant="subtitle2" sx={{ opacity: 0.9, fontSize: { xs: '0.75rem', sm: '0.875rem' } }}>
+                      <Typography 
+                        variant="subtitle2" 
+                        sx={{ 
+                          opacity: 0.8, 
+                          fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                          fontWeight: 500,
+                          color: 'text.secondary'
+                        }}
+                      >
                         Available Balance
                       </Typography>
                       <Typography 
                         variant="h4" 
-                        fontWeight="bold" 
                         sx={{ 
                           mt: 1,
-                          fontSize: { xs: '1.5rem', sm: '2rem', md: '2.125rem' }
+                          fontSize: { xs: '1.75rem', sm: '2.25rem', md: '2.5rem' },
+                          fontWeight: 700,
+                          color: (theme) => theme.palette.mode === 'dark' 
+                            ? '#ffffff' 
+                            : theme.palette.secondary.main,
+                          letterSpacing: '-0.02em',
+                          textShadow: (theme) => theme.palette.mode === 'dark' 
+                            ? '0 0 20px rgba(95,214,190,0.5)' 
+                            : '0 2px 4px rgba(0,200,150,0.2)'
                         }}
                       >
-                        {showBalance ? formatCurrency(balance) : '••••••'}
+                        {showBalance ? formatCurrency(user.balance) : '••••••'}
                       </Typography>
                       {showBalance && (
                         <Box display="flex" alignItems="center" gap={1} sx={{ mt: 0.5 }}>
@@ -567,8 +634,12 @@ const Dashboard = () => {
                               icon={balanceDelta >= 0 ? <ArrowUpward /> : <ArrowDownward />}
                               label={`${balanceDelta >= 0 ? '+' : ''}${formatCurrency(balanceDelta)}`}
                               sx={{
-                                bgcolor: 'rgba(255,255,255,0.2)',
+                                background: balanceDelta >= 0 
+                                  ? 'linear-gradient(135deg, #4caf50, #66bb6a)' 
+                                  : 'linear-gradient(135deg, #f44336, #ef5350)',
                                 color: 'white',
+                                fontWeight: 600,
+                                boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
                                 '& .MuiChip-icon': { color: 'white' }
                               }}
                             />
@@ -581,7 +652,14 @@ const Dashboard = () => {
                             checked={showBalance}
                             onChange={(e) => setShowBalance(e.target.checked)}
                             size="small"
-                            sx={{ color: 'white' }}
+                            sx={{ 
+                              '& .MuiSwitch-switchBase.Mui-checked': {
+                                color: '#7f53ff'
+                              },
+                              '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                                backgroundColor: '#7f53ff'
+                              }
+                            }}
                           />
                         }
                         label={
@@ -595,16 +673,21 @@ const Dashboard = () => {
                         sx={{ 
                           mt: { xs: 1, sm: 2 }, 
                           '& .MuiFormControlLabel-label': { 
-                            color: 'white', 
+                            color: 'text.secondary', 
                             fontSize: { xs: '0.7rem', sm: '0.75rem' }
                           } 
                         }}
                       />
                     </Box>
                     <Avatar sx={{ 
-                      bgcolor: 'rgba(255,255,255,0.2)', 
-                      width: { xs: 48, sm: 56 }, 
-                      height: { xs: 48, sm: 56 } 
+                      background: 'linear-gradient(135deg, #7f53ff 0%, #5fd6be 100%)',
+                      width: { xs: 56, sm: 64 }, 
+                      height: { xs: 56, sm: 64 },
+                      boxShadow: '0 8px 24px rgba(127,83,255,0.3)',
+                      border: '2px solid rgba(255,255,255,0.2)',
+                      fontSize: { xs: '1.2rem', sm: '1.5rem' },
+                      fontWeight: 700,
+                      color: 'white'
                     }}>
                       <AttachMoney sx={{ fontSize: { xs: '1.5rem', sm: '2rem' } }} />
                     </Avatar>
@@ -615,23 +698,26 @@ const Dashboard = () => {
           </Grid>
 
           {/* Quick Actions */}
-          <Grid item xs={12} sm={12} md={8}>
+          <Grid item xs={12} sm={12} md={7} lg={8} xl={8}>
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <Card>
-                <CardContent sx={{ pb: { xs: 2, sm: 3 } }}>
+              <Card sx={{ height: { xs: 'auto', md: '240px' }, display: 'flex', flexDirection: 'column' }}>
+                <CardContent sx={{ pb: { xs: 2, sm: 3 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <Box 
                     display="flex" 
                     justifyContent="space-between" 
                     alignItems="center" 
-                    mb={{ xs: 1, sm: 2 }}
+                    mb={{ xs: 2, sm: 2 }}
                     flexDirection={{ xs: 'column', sm: 'row' }}
                     gap={{ xs: 1, sm: 0 }}
                   >
-                    <Typography variant="h6">
+                    <Typography variant="h6" sx={{ 
+                      fontWeight: 600,
+                      color: (theme) => theme.palette.mode === 'dark' ? '#ffffff' : 'inherit'
+                    }}>
                       Quick Actions
                     </Typography>
                     <Box display="flex" alignItems="center" gap={2}>
@@ -668,21 +754,36 @@ const Dashboard = () => {
                     </Box>
                   </Box>
                   
-                  <Grid container spacing={{ xs: 1, sm: 2 }}>
+                  <Grid container spacing={{ xs: 2, sm: 3 }}>
                     <Grid item xs={6} sm={3}>
                       <Button
                         fullWidth
-                        variant="outlined"
+                        variant="contained"
                         startIcon={<Send fontSize="small" />}
                         sx={{ 
                           py: { xs: 1.5, sm: 2 },
-                          fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                          px: { xs: 2, sm: 3 },
+                          borderRadius: '32px',
+                          fontSize: { xs: '0.8rem', sm: '0.9rem' },
+                          fontWeight: 600,
+                          color: '#fff',
+                          background: 'linear-gradient(135deg, #7f53ff 0%, #5fd6be 100%)',
+                          boxShadow: '0 4px 16px rgba(127,83,255,0.3)',
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                          '&:hover': {
+                            transform: 'scale(1.02)',
+                            boxShadow: '0 6px 20px rgba(127,83,255,0.4)',
+                            filter: 'brightness(1.1)'
+                          },
+                          '&:disabled': {
+                            background: 'linear-gradient(135deg, #999 0%, #666 100%)',
+                            color: 'rgba(255,255,255,0.6)'
+                          },
                           '& .MuiButton-startIcon': {
                             margin: { xs: '0 4px 0 0', sm: '0 8px 0 0' }
                           }
                         }}
                         onClick={handleQuickSendMoney}
-                        color={liveMode ? "success" : "primary"}
                         disabled={processing}
                       >
                         <Box sx={{ display: { xs: 'none', sm: 'inline' } }}>Send Money</Box>
@@ -692,17 +793,32 @@ const Dashboard = () => {
                     <Grid item xs={6} sm={3}>
                       <Button
                         fullWidth
-                        variant="outlined"
+                        variant="contained"
                         startIcon={<Add fontSize="small" />}
                         sx={{ 
                           py: { xs: 1.5, sm: 2 },
-                          fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                          px: { xs: 2, sm: 3 },
+                          borderRadius: '32px',
+                          fontSize: { xs: '0.8rem', sm: '0.9rem' },
+                          fontWeight: 600,
+                          color: '#fff',
+                          background: 'linear-gradient(135deg, #5fd6be 0%, #4caf50 100%)',
+                          boxShadow: '0 4px 16px rgba(95,214,190,0.3)',
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                          '&:hover': {
+                            transform: 'scale(1.02)',
+                            boxShadow: '0 6px 20px rgba(95,214,190,0.4)',
+                            filter: 'brightness(1.1)'
+                          },
+                          '&:disabled': {
+                            background: 'linear-gradient(135deg, #999 0%, #666 100%)',
+                            color: 'rgba(255,255,255,0.6)'
+                          },
                           '& .MuiButton-startIcon': {
                             margin: { xs: '0 4px 0 0', sm: '0 8px 0 0' }
                           }
                         }}
                         onClick={handleQuickTopUp}
-                        color={liveMode ? "success" : "primary"}
                         disabled={processing}
                       >
                         <Box sx={{ display: { xs: 'none', sm: 'inline' } }}>Top Up</Box>
@@ -712,17 +828,32 @@ const Dashboard = () => {
                     <Grid item xs={6} sm={3}>
                       <Button
                         fullWidth
-                        variant="outlined"
+                        variant="contained"
                         startIcon={<Receipt fontSize="small" />}
                         sx={{ 
                           py: { xs: 1.5, sm: 2 },
-                          fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                          px: { xs: 2, sm: 3 },
+                          borderRadius: '32px',
+                          fontSize: { xs: '0.8rem', sm: '0.9rem' },
+                          fontWeight: 600,
+                          color: '#fff',
+                          background: 'linear-gradient(135deg, #ff9800 0%, #f57c00 100%)',
+                          boxShadow: '0 4px 16px rgba(255,152,0,0.3)',
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                          '&:hover': {
+                            transform: 'scale(1.02)',
+                            boxShadow: '0 6px 20px rgba(255,152,0,0.4)',
+                            filter: 'brightness(1.1)'
+                          },
+                          '&:disabled': {
+                            background: 'linear-gradient(135deg, #999 0%, #666 100%)',
+                            color: 'rgba(255,255,255,0.6)'
+                          },
                           '& .MuiButton-startIcon': {
                             margin: { xs: '0 4px 0 0', sm: '0 8px 0 0' }
                           }
                         }}
                         onClick={handleQuickPayBills}
-                        color={liveMode ? "success" : "primary"}
                         disabled={processing}
                       >
                         <Box sx={{ display: { xs: 'none', sm: 'inline' } }}>Pay Bills</Box>
@@ -732,17 +863,32 @@ const Dashboard = () => {
                     <Grid item xs={6} sm={3}>
                       <Button
                         fullWidth
-                        variant="outlined"
+                        variant="contained"
                         startIcon={<Security fontSize="small" />}
                         sx={{ 
                           py: { xs: 1.5, sm: 2 },
-                          fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                          px: { xs: 2, sm: 3 },
+                          borderRadius: '32px',
+                          fontSize: { xs: '0.8rem', sm: '0.9rem' },
+                          fontWeight: 600,
+                          color: '#fff',
+                          background: 'linear-gradient(135deg, #ff5722 0%, #d32f2f 100%)',
+                          boxShadow: '0 4px 16px rgba(255,87,34,0.3)',
+                          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                          '&:hover': {
+                            transform: 'scale(1.02)',
+                            boxShadow: '0 6px 20px rgba(255,87,34,0.4)',
+                            filter: 'brightness(1.1)'
+                          },
+                          '&:disabled': {
+                            background: 'linear-gradient(135deg, #999 0%, #666 100%)',
+                            color: 'rgba(255,255,255,0.6)'
+                          },
                           '& .MuiButton-startIcon': {
                             margin: { xs: '0 4px 0 0', sm: '0 8px 0 0' }
                           }
                         }}
                         onClick={handleSimulateFraud}
-                        color="warning"
                         disabled={processing}
                       >
                         <Box sx={{ display: { xs: 'none', sm: 'inline' } }}>Test Fraud</Box>
@@ -754,20 +900,42 @@ const Dashboard = () => {
               </Card>
             </motion.div>
           </Grid>
+        </Grid>
+        </Box>
 
-          {/* Linked Cards */}
-          <Grid item xs={12} sm={6} md={6}>
+        {/* Box 2: Accounts & Transactions Container */}
+        <Box sx={{
+          mb: { xs: 3, sm: 4 },
+          p: { xs: 2, sm: 3 },
+          borderRadius: 3,
+          background: (theme) => theme.palette.mode === 'dark'
+            ? 'rgba(255,255,255,0.02)'
+            : 'rgba(127,83,255,0.02)',
+          border: (theme) => theme.palette.mode === 'dark'
+            ? '1px solid rgba(255,255,255,0.05)'
+            : '1px solid rgba(127,83,255,0.08)',
+          backdropFilter: 'blur(10px)'
+        }}>
+
+        {/* Second Row - Linked Accounts and Transactions side by side with compact sizing */}
+        <Grid container spacing={{ xs: 2, sm: 3, md: 3 }} sx={{ mb: { xs: 3, sm: 4 } }}>
+          {/* Linked Accounts */}
+          <Grid item xs={12} md={6}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <Card>
-                <CardContent sx={{ pb: { xs: 2, sm: 3 } }}>
-                  <Typography variant="h6" gutterBottom sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>
+              <Card sx={{ height: { xs: 'auto', md: '350px' }, display: 'flex', flexDirection: 'column' }}>
+                <CardContent sx={{ pb: { xs: 2, sm: 3 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <Typography variant="h6" gutterBottom sx={{ 
+                    fontSize: { xs: '1.1rem', sm: '1.25rem' }, 
+                    fontWeight: 600,
+                    color: (theme) => theme.palette.mode === 'dark' ? '#ffffff' : 'inherit'
+                  }}>
                     Linked Accounts
                   </Typography>
-                  <List>
+                  <List sx={{ flex: 1, overflow: 'auto' }}>
                     {linkedCards.map((card) => (
                       <ListItem key={card.id} sx={{ px: 0 }}>
                         <ListItemIcon>
@@ -798,23 +966,27 @@ const Dashboard = () => {
           </Grid>
 
           {/* Transaction History */}
-          <Grid item xs={12} sm={6} md={6}>
+          <Grid item xs={12} md={6}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
             >
-              <Card>
-                <CardContent sx={{ pb: { xs: 2, sm: 3 } }}>
+              <Card sx={{ height: { xs: 'auto', md: '350px' }, display: 'flex', flexDirection: 'column' }}>
+                <CardContent sx={{ pb: { xs: 2, sm: 3 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
                   <Box 
                     display="flex" 
                     justifyContent="space-between" 
                     alignItems="center" 
-                    mb={{ xs: 1, sm: 2 }}
+                    mb={{ xs: 2, sm: 2 }}
                     flexDirection={{ xs: 'column', sm: 'row' }}
                     gap={{ xs: 1, sm: 0 }}
                   >
-                    <Typography variant="h6" sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}>
+                    <Typography variant="h6" sx={{ 
+                      fontSize: { xs: '1.1rem', sm: '1.25rem' }, 
+                      fontWeight: 600,
+                      color: (theme) => theme.palette.mode === 'dark' ? '#ffffff' : 'inherit'
+                    }}>
                       Recent Transactions
                     </Typography>
                     <Box display="flex" alignItems="center" gap={1}>
@@ -916,8 +1088,25 @@ const Dashboard = () => {
               </Card>
             </motion.div>
           </Grid>
+        </Grid>
+        </Box>
 
-          {/* Spending Analysis */}
+        {/* Box 3: Analytics Container */}
+        <Box sx={{
+          mb: { xs: 3, sm: 4 },
+          p: { xs: 2, sm: 3 },
+          borderRadius: 3,
+          background: (theme) => theme.palette.mode === 'dark'
+            ? 'rgba(255,255,255,0.02)'
+            : 'rgba(127,83,255,0.02)',
+          border: (theme) => theme.palette.mode === 'dark'
+            ? '1px solid rgba(255,255,255,0.05)'
+            : '1px solid rgba(127,83,255,0.08)',
+          backdropFilter: 'blur(10px)'
+        }}>
+
+        {/* Third Row - Analytics Section (Full Width) with compact sizing */}
+        <Grid container spacing={{ xs: 2, sm: 3, md: 3 }} sx={{ mb: { xs: 3, sm: 4 } }}>
           <Grid item xs={12}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -925,17 +1114,42 @@ const Dashboard = () => {
               transition={{ delay: 0.5 }}
             >
               <Card>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom>
-                    Quick Analytics
-                  </Typography>
-                  <Grid container spacing={3}>
-                    <Grid item xs={12} sm={4}>
-                      <Box textAlign="center" p={2}>
-                        <Avatar sx={{ bgcolor: '#4caf50', width: 56, height: 56, mx: 'auto', mb: 1 }}>
+                <CardContent sx={{ pb: { xs: 2, sm: 3 }, pt: { xs: 2, sm: 3 } }}>
+                  <Box sx={{ 
+                    display: 'flex', 
+                    justifyContent: 'center',
+                    width: '100%',
+                    mb: 2
+                  }}>
+                    <Typography variant="h6" gutterBottom sx={{ 
+                      fontSize: { xs: '1.1rem', sm: '1.25rem' }, 
+                      fontWeight: 600,
+                      color: (theme) => theme.palette.mode === 'dark' ? '#ffffff' : 'inherit'
+                    }}>
+                      Quick Analytics Overview
+                    </Typography>
+                  </Box>
+                  <Box sx={{ 
+                    display: 'flex', 
+                    justifyContent: 'center',
+                    width: '100%' 
+                  }}>
+                    <Grid container spacing={2} sx={{ maxWidth: '600px' }}>
+                    <Grid item xs={6} sm={3}>
+                      <Box textAlign="center" p={1}>
+                        <Avatar sx={{ 
+                          background: 'linear-gradient(135deg, #4caf50, #66bb6a)',
+                          width: 48, 
+                          height: 48, 
+                          mx: 'auto', 
+                          mb: 1,
+                          boxShadow: '0 4px 12px rgba(76,175,80,0.3)'
+                        }}>
                           <CheckCircle />
                         </Avatar>
-                        <Typography variant="h6" fontWeight="bold">
+                        <Typography variant="h6" fontWeight="bold" sx={{ 
+                          color: (theme) => theme.palette.mode === 'dark' ? '#ffffff' : '#333'
+                        }}>
                           {recentTransactions.filter(t => t.status === 'Completed').length}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
@@ -943,12 +1157,21 @@ const Dashboard = () => {
                         </Typography>
                       </Box>
                     </Grid>
-                    <Grid item xs={12} sm={4}>
-                      <Box textAlign="center" p={2}>
-                        <Avatar sx={{ bgcolor: '#ff9800', width: 56, height: 56, mx: 'auto', mb: 1 }}>
+                    <Grid item xs={6} sm={3}>
+                      <Box textAlign="center" p={1}>
+                        <Avatar sx={{ 
+                          background: 'linear-gradient(135deg, #ff9800, #ffb74d)',
+                          width: 48, 
+                          height: 48, 
+                          mx: 'auto', 
+                          mb: 1,
+                          boxShadow: '0 4px 12px rgba(255,152,0,0.3)'
+                        }}>
                           <Warning />
                         </Avatar>
-                        <Typography variant="h6" fontWeight="bold">
+                        <Typography variant="h6" fontWeight="bold" sx={{ 
+                          color: (theme) => theme.palette.mode === 'dark' ? '#ffffff' : '#333'
+                        }}>
                           {recentTransactions.filter(t => t.flagged).length}
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
@@ -956,12 +1179,21 @@ const Dashboard = () => {
                         </Typography>
                       </Box>
                     </Grid>
-                    <Grid item xs={12} sm={4}>
-                      <Box textAlign="center" p={2}>
-                        <Avatar sx={{ bgcolor: '#2196f3', width: 56, height: 56, mx: 'auto', mb: 1 }}>
+                    <Grid item xs={6} sm={3}>
+                      <Box textAlign="center" p={1}>
+                        <Avatar sx={{ 
+                          background: 'linear-gradient(135deg, #7f53ff, #a259ff)',
+                          width: 48, 
+                          height: 48, 
+                          mx: 'auto', 
+                          mb: 1,
+                          boxShadow: '0 4px 12px rgba(127,83,255,0.3)'
+                        }}>
                           <Shield />
                         </Avatar>
-                        <Typography variant="h6" fontWeight="bold">
+                        <Typography variant="h6" fontWeight="bold" sx={{ 
+                          color: (theme) => theme.palette.mode === 'dark' ? '#ffffff' : '#333'
+                        }}>
                           99.94%
                         </Typography>
                         <Typography variant="caption" color="text.secondary">
@@ -969,12 +1201,36 @@ const Dashboard = () => {
                         </Typography>
                       </Box>
                     </Grid>
+                    <Grid item xs={6} sm={3}>
+                      <Box textAlign="center" p={1}>
+                        <Avatar sx={{ 
+                          background: 'linear-gradient(135deg, #5fd6be, #4caf50)',
+                          width: 48, 
+                          height: 48, 
+                          mx: 'auto', 
+                          mb: 1,
+                          boxShadow: '0 4px 12px rgba(95,214,190,0.3)'
+                        }}>
+                          <TrendingUp />
+                        </Avatar>
+                        <Typography variant="h6" fontWeight="bold" sx={{ 
+                          color: (theme) => theme.palette.mode === 'dark' ? '#ffffff' : '#333'
+                        }}>
+                          {formatCurrency(user.balance * 0.15)}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          Monthly Growth
+                        </Typography>
+                      </Box>
+                    </Grid>
                   </Grid>
+                  </Box>
                 </CardContent>
               </Card>
             </motion.div>
           </Grid>
         </Grid>
+        </Box>
 
         {/* Filter Menu */}
         <Menu

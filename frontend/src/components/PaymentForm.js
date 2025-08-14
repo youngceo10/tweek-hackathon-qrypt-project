@@ -8,10 +8,6 @@ import {
   Typography,
   Box,
   Grid,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Alert,
   LinearProgress,
   Paper,
@@ -20,17 +16,14 @@ import {
   Step,
   StepLabel,
   InputAdornment,
-  Avatar,
-  Divider
+  Avatar
 } from '@mui/material';
 import {
   CreditCard,
   Security,
   AttachMoney,
   CheckCircle,
-  Warning,
   Lock,
-  AccountBalance,
   Payment as PaymentIcon
 } from '@mui/icons-material';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -83,7 +76,7 @@ const PaymentForm = () => {
       // Clean card number for API
       const cleanCardNumber = data.cardNumber.replace(/\s/g, '');
       
-      const response = await axios.post('http://localhost:3001/api/payments/process', {
+      const response = await axios.post(`${process.env.REACT_APP_API_URL}/api/payments/process`, {
         ...data,
         cardNumber: cleanCardNumber,
         amount: parseFloat(data.amount)
@@ -469,91 +462,104 @@ const PaymentForm = () => {
 
           {/* Info Panel */}
           <Grid item xs={12} md={4}>
-            <Card elevation={0} sx={{ bgcolor: 'primary.main', color: 'white' }}>
-              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-                <Typography 
-                  variant="h6" 
-                  gutterBottom
-                  sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
-                >
-                  🔐 Security Features
-                </Typography>
-                <Box sx={{ mt: { xs: 1.5, sm: 2 } }}>
-                  {[
-                    '256-bit SSL Encryption',
-                    'Quantum-resistant Algorithms',
-                    'Real-time Fraud Detection',
-                    'PCI DSS Compliant',
-                    'Machine Learning Risk Analysis'
-                  ].map((feature, index) => (
-                    <Box key={index} sx={{ 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      mb: { xs: 0.8, sm: 1 }
-                    }}>
-                      <CheckCircle sx={{ 
-                        mr: 1, 
-                        fontSize: { xs: 14, sm: 16 }
-                      }} />
-                      <Typography 
-                        variant="body2"
-                        sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
-                      >
-                        {feature}
-                      </Typography>
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={6} md={12}>
+                <Card elevation={0} sx={{ bgcolor: 'primary.main', color: 'white', height: 'fit-content' }}>
+                  <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+                    <Typography 
+                      variant="h6" 
+                      gutterBottom
+                      sx={{ fontSize: { xs: '1rem', sm: '1.1rem', md: '1.25rem' } }}
+                    >
+                      🔐 Security Features
+                    </Typography>
+                    <Box sx={{ mt: { xs: 1.5, sm: 2 } }}>
+                      {[
+                        '256-bit SSL Encryption',
+                        'Quantum-resistant Algorithms',
+                        'Real-time Fraud Detection',
+                        'PCI DSS Compliant',
+                        'Machine Learning Risk Analysis'
+                      ].map((feature, index) => (
+                        <Box key={index} sx={{ 
+                          display: 'flex', 
+                          alignItems: 'center', 
+                          mb: { xs: 0.8, sm: 1 }
+                        }}>
+                          <CheckCircle sx={{ 
+                            mr: 1, 
+                            fontSize: { xs: 14, sm: 16 }
+                          }} />
+                          <Typography 
+                            variant="body2"
+                            sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem', md: '0.875rem' } }}
+                          >
+                            {feature}
+                          </Typography>
+                        </Box>
+                      ))}
                     </Box>
-                  ))}
-                </Box>
-              </CardContent>
-            </Card>
+                  </CardContent>
+                </Card>
+              </Grid>
 
-            <Card elevation={0} sx={{ mt: { xs: 1.5, sm: 2 } }}>
-              <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
-                <Typography 
-                  variant="h6" 
-                  gutterBottom
-                  sx={{ fontSize: { xs: '1.1rem', sm: '1.25rem' } }}
-                >
-                  📊 Transaction Stats
-                </Typography>
-                <Box sx={{ mt: { xs: 1.5, sm: 2 } }}>
-                  <Box sx={{ mb: { xs: 1.5, sm: 2 } }}>
+              <Grid item xs={12} sm={6} md={12}>
+                <Card elevation={0} sx={{ height: 'fit-content' }}>
+                  <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
                     <Typography 
-                      variant="body2" 
-                      color="text.secondary"
-                      sx={{ fontSize: { xs: '0.8rem', sm: '0.875rem' } }}
+                      variant="h6" 
+                      gutterBottom
+                      sx={{ fontSize: { xs: '1rem', sm: '1.1rem', md: '1.25rem' } }}
                     >
-                      Success Rate
+                      📊 Transaction Stats
                     </Typography>
-                    <LinearProgress 
-                      variant="determinate" 
-                      value={98.7} 
-                      sx={{ mt: 1, height: { xs: 6, sm: 8 } }}
-                    />
-                    <Typography 
-                      variant="caption"
-                      sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
-                    >
-                      98.7%
-                    </Typography>
-                  </Box>
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Fraud Prevention
-                    </Typography>
-                    <LinearProgress 
-                      variant="determinate" 
-                      value={99.2} 
-                      color="success"
-                      sx={{ mt: 1 }}
-                    />
-                    <Typography variant="caption">
-                      99.2%
-                    </Typography>
-                  </Box>
-                </Box>
-              </CardContent>
-            </Card>
+                    <Box sx={{ mt: { xs: 1.5, sm: 2 } }}>
+                      <Box sx={{ mb: { xs: 1.5, sm: 2 } }}>
+                        <Typography 
+                          variant="body2" 
+                          color="text.secondary"
+                          sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem', md: '0.875rem' } }}
+                        >
+                          Success Rate
+                        </Typography>
+                        <LinearProgress 
+                          variant="determinate" 
+                          value={98.7} 
+                          sx={{ mt: 1, height: { xs: 6, sm: 8 } }}
+                        />
+                        <Typography 
+                          variant="caption"
+                          sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+                        >
+                          98.7%
+                        </Typography>
+                      </Box>
+                      <Box sx={{ mb: 2 }}>
+                        <Typography 
+                          variant="body2" 
+                          color="text.secondary"
+                          sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem', md: '0.875rem' } }}
+                        >
+                          Fraud Prevention
+                        </Typography>
+                        <LinearProgress 
+                          variant="determinate" 
+                          value={99.2} 
+                          color="success"
+                          sx={{ mt: 1, height: { xs: 6, sm: 8 } }}
+                        />
+                        <Typography 
+                          variant="caption"
+                          sx={{ fontSize: { xs: '0.7rem', sm: '0.75rem' } }}
+                        >
+                          99.2%
+                        </Typography>
+                      </Box>
+                    </Box>
+                  </CardContent>
+                </Card>
+              </Grid>
+            </Grid>
           </Grid>
         </Grid>
       </motion.div>

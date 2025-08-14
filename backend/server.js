@@ -1,3 +1,18 @@
+/**
+ * QRYPT Backend Server - Node.js API
+ * 
+ * Main API server providing RESTful endpoints for the QRYPT fintech platform.
+ * Features:
+ * - Real-time transaction processing
+ * - WebSocket communication for live updates
+ * - Ghana mobile money simulation
+ * - Fraud detection integration
+ * - Rate limiting and security middleware
+ * 
+ * @author QRYPT Development Team
+ * @version 1.0.0
+ */
+
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -7,26 +22,27 @@ const http = require('http');
 const WebSocket = require('ws');
 require('dotenv').config();
 
-// Import simulation service
+// Import simulation service for real-time transaction generation
 const simulationService = require('./simulation/realtimeService');
 
+// Initialize Express application and HTTP server
 const app = express();
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ server });
 
 const PORT = process.env.PORT || 3001;
 
-// Middleware
-app.use(helmet());
+// Security middleware configuration
+app.use(helmet()); // Security headers
 app.use(cors({
-  origin: '*', // Allow all origins for mobile testing
+  origin: '*', // Allow all origins for demo purposes
   credentials: true
 }));
-app.use(morgan('combined'));
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true }));
+app.use(morgan('combined')); // Request logging
+app.use(express.json({ limit: '10mb' })); // JSON body parser
+app.use(express.urlencoded({ extended: true })); // URL-encoded parser
 
-// Rate limiting
+// Rate limiting to prevent API abuse
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100 // limit each IP to 100 requests per windowMs

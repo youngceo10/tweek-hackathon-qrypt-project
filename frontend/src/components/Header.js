@@ -59,10 +59,10 @@ const Header = () => {
     navigate('/');
   };
 
+  // Simplified navigation - only essential features
   const navItems = [
     { label: 'Dashboard', path: '/', icon: <DashboardIcon /> },
-    { label: 'Payment', path: '/payment', icon: <Payment /> },
-    { label: 'Fraud Analytics', path: '/fraud-analytics', icon: <Security /> }
+    { label: 'Payment', path: '/payment', icon: <Payment /> }
   ];
 
   return (
@@ -70,14 +70,28 @@ const Header = () => {
       position="sticky" 
       elevation={0}
       sx={{ 
-        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-        backdropFilter: 'blur(10px)'
+        background: theme.palette.mode === 'dark'
+          ? 'linear-gradient(135deg, #6a4cff 0%, #a259ff 100%)'
+          : 'linear-gradient(135deg, #7f53ff 0%, #5fd6be 100%)',
+        backdropFilter: 'blur(12px)',
+        borderRadius: 0,
+        boxShadow: '0 4px 16px rgba(80,40,180,0.12)',
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          inset: 0,
+          borderRadius: 'inherit',
+          padding: '1px',
+          background: 'linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05))',
+          mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+          maskComposite: 'exclude'
+        }
       }}
     >
       <Toolbar sx={{ 
         justifyContent: 'space-between',
-        minHeight: { xs: 56, sm: 64 },
-        px: { xs: 1, sm: 3 }
+        minHeight: { xs: 64, sm: 72 },
+        px: { xs: 2, sm: 4 }
       }}>
         {/* Logo and Brand */}
         <motion.div
@@ -201,7 +215,7 @@ const Header = () => {
             </IconButton>
           </motion.div>
 
-          {/* Notifications - Hide on small mobile frame */}
+          {/* Notifications - Simplified */}
           <motion.div
             initial={{ opacity: 0, scale: 0 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -218,9 +232,7 @@ const Header = () => {
                 p: { xs: 0.5, sm: 1 }
               }}
             >
-              <Badge badgeContent={0} color="error">
-                <NotificationsIcon />
-              </Badge>
+              <NotificationsIcon />
             </IconButton>
           </motion.div>
 
@@ -239,18 +251,27 @@ const Header = () => {
             ) : (
               <Button 
                 color="inherit" 
-                variant="outlined"
+                variant="contained"
                 onClick={() => setAuthModalOpen(true)}
                 sx={{ 
-                  color: 'white', 
-                  borderColor: 'white',
+                  background: 'rgba(255,255,255,0.15)',
+                  color: 'white',
+                  borderRadius: '32px',
+                  fontWeight: 600,
+                  padding: { xs: '8px 16px', sm: '10px 20px' },
+                  fontSize: { xs: '0.8rem', sm: '0.9rem' },
+                  backdropFilter: 'blur(8px)',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  boxShadow: '0 4px 16px rgba(255,255,255,0.1)',
+                  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                   '&:hover': {
-                    borderColor: 'white',
-                    backgroundColor: 'rgba(255,255,255,0.1)'
+                    background: 'rgba(255,255,255,0.25)',
+                    transform: 'scale(1.05)',
+                    boxShadow: '0 6px 20px rgba(255,255,255,0.2)'
                   }
                 }}
               >
-                Sign In
+                Get Started
               </Button>
             )}
           </motion.div>
